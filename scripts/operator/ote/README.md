@@ -26,6 +26,10 @@ Build with Parameters, pick `Release` and `Operator`, leave the rest as default.
 | `IndexImage` | playbook | catalog source index image. Empty = `redhat-operators` |
 | `PlaybooksRepo`, `PlaybooksBranch` | playbook | point to your fork to test a playbook change before it is merged |
 | `KeepFor` | all | minutes to keep the cluster after the tests (for debugging) |
+| `BastionImage`, `RhcosImage` | all | PowerVC image names. Empty = `OTE_BASTION_IMAGE` / `OTE_RHCOS_IMAGE` global variables in Jenkins |
+
+When the images on PowerVC are refreshed, update `OTE_BASTION_IMAGE` and `OTE_RHCOS_IMAGE` in
+Manage Jenkins > System > Global properties. No change to this repo is needed.
 
 Build result: green = all passed, yellow (UNSTABLE) = some tests failed, red = the automation itself failed
 (the console says which step). A "Preflight checks" stage runs first and fails in about a minute on bad

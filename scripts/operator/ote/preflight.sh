@@ -3,6 +3,7 @@
 # image or branch fails the build in a minute instead of after the deploy.
 #
 # Needs: WORKSPACE, OPERATOR_NAME, GITHUB_USER, GITHUB_TOKEN
+#        BASTION_IMAGE_NAME, RHCOS_IMAGE_NAME
 # Optional: OPERATOR_IMAGE_OVERRIDE, INDEX_IMAGE, GOLANG_VERSION, PLAYBOOKS_REPO, PLAYBOOKS_BRANCH
 set -uo pipefail
 source "${WORKSPACE}/scripts/operator/ote/common.sh"
@@ -13,6 +14,10 @@ fail() { echo "  [FAIL] $*"; errors=$((errors+1)); }
 warn() { echo "  [warn] $*"; }   # could not check (network), not a failure
 
 echo "Preflight checks for ${OPERATOR_NAME}"
+
+# Images come from the BastionImage / RhcosImage parameters, or the OTE_* global variables when those are empty
+[ -n "${BASTION_IMAGE_NAME:-}" ] && info "bastion image: ${BASTION_IMAGE_NAME}" || fail "no bastion image, set OTE_BASTION_IMAGE in the Jenkins global config or pass BastionImage"
+[ -n "${RHCOS_IMAGE_NAME:-}" ] && info "rhcos image: ${RHCOS_IMAGE_NAME}" || fail "no rhcos image, set OTE_RHCOS_IMAGE in the Jenkins global config or pass RhcosImage"
 
 line=$(conf_line)
 if [ -z "${line}" ]; then

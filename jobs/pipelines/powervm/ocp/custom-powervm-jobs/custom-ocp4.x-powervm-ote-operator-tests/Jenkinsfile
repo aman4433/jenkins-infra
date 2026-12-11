@@ -41,8 +41,10 @@ pipeline {
         string(defaultValue: '', description: 'Optional regex to run only matching tests from the suite, e.g. "metrics|ServiceMonitor". Empty = all tests', name: 'TestFilter')
         string(defaultValue: '30', description: 'Minutes to keep the cluster after the tests', name: 'KeepFor')
         string(defaultValue: 'ocp-qe-operators', description: 'PowerVC host group', name: 'HostGroup')
-        string(defaultValue: 'cicd-rhel9.8-2026-08-11-ppc64le', description: 'PowerVC image name for the bastion', name: 'BastionImage')
-        string(defaultValue: 'cicd-rhcos-9-8-20260520-0-ppc64le-powervs', description: 'PowerVC image name for RHCOS nodes', name: 'RhcosImage')
+        // Default images come from the OTE_BASTION_IMAGE / OTE_RHCOS_IMAGE global variables in Jenkins
+        // (Manage Jenkins > System > Global properties), so an image refresh does not need a change here
+        string(defaultValue: '', description: 'Optional PowerVC image name for the bastion. Empty = OTE_BASTION_IMAGE from the Jenkins global config', name: 'BastionImage')
+        string(defaultValue: '', description: 'Optional PowerVC image name for RHCOS nodes. Empty = OTE_RHCOS_IMAGE from the Jenkins global config', name: 'RhcosImage')
     }
     environment {
         //users and credentials. All must be defined in Jenkins Credentials
@@ -96,6 +98,8 @@ pipeline {
                     env.MOUNT_ETCD_RAMDISK = "false"
                     env.INSTANCE_NAME = "ote-${env.OCP_RELEASE.replaceAll('\\.', '')}"
                     env.BASTION_MEMORY = "16"
+                    env.BASTION_IMAGE_NAME = params.BastionImage?.trim() ?: (env.OTE_BASTION_IMAGE ?: '')
+                    env.RHCOS_IMAGE_NAME = params.RhcosImage?.trim() ?: (env.OTE_RHCOS_IMAGE ?: '')
                 }
             }
         }
@@ -147,10 +151,8 @@ pipeline {
                         env.BUILD = env.OCP_RELEASE_TAG
 
                         // Resolve image IDs by name in the job's PowerVC project
-                        env.BASTION_IMAGE_NAME = params.BastionImage
-                        env.RHCOS_IMAGE_NAME = params.RhcosImage
-                        env.BASTION_IMAGE_ID = sh(returnStdout: true, script: "set +x; openstack --os-auth-url \"${env.OS_AUTH_URL}\" --insecure image show \"${params.BastionImage}\" -f value -c id").trim()
-                        env.RHCOS_IMAGE_ID = sh(returnStdout: true, script: "set +x; openstack --os-auth-url \"${env.OS_AUTH_URL}\" --insecure image show \"${params.RhcosImage}\" -f value -c id").trim()
+                        env.BASTION_IMAGE_ID = sh(returnStdout: true, script: "set +x; openstack --os-auth-url \"${env.OS_AUTH_URL}\" --insecure image show \"${env.BASTION_IMAGE_NAME}\" -f value -c id").trim()
+                        env.RHCOS_IMAGE_ID = sh(returnStdout: true, script: "set +x; openstack --os-auth-url \"${env.OS_AUTH_URL}\" --insecure image show \"${env.RHCOS_IMAGE_NAME}\" -f value -c id").trim()
                         echo "Bastion image: ${BASTION_IMAGE_NAME} (${BASTION_IMAGE_ID})"
                         echo "RHCOS image: ${RHCOS_IMAGE_NAME} (${RHCOS_IMAGE_ID})"
 
