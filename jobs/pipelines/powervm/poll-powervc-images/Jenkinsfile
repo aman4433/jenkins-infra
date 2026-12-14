@@ -64,6 +64,9 @@ pipeline {
                             cat images.scnlcicdcloud.all.date.sorted.txt | grep -v ssp | grep 'cicd-rhel9\\.8'  | awk '{print $2" "$1}'|head -n 1 > cicd-rhel-9.8.latest.txt || true
                             cat images.scnlcicdcloud.all.date.sorted.txt | grep -v ssp | grep 'cicd-rhel10\\.0'  | awk '{print $2" "$1}'|head -n 1 > cicd-rhel-10.0.latest.txt || true
                             cat images.scnlcicdcloud.all.date.sorted.txt | grep -v ssp | grep 'cicd-rhel10\\.2'  | awk '{print $2" "$1}'|head -n 1 > cicd-rhel-10.2.latest.txt || true
+                            cat images.scnlcicdcloud.all.date.sorted.txt | grep -v ssp | grep 'cicd-rhel9\\.9'  | awk '{print $2" "$1}'|head -n 1 > cicd-rhel-9.9.latest.txt || true
+                            cat images.scnlcicdcloud.all.date.sorted.txt | grep -v ssp | grep 'cicd-rhel8\\.10'  | awk '{print $2" "$1}'|head -n 1 > cicd-rhel-8.10.latest.txt || true
+                            cat images.scnlcicdcloud.all.date.sorted.txt | grep -v ssp | grep 'cicd-rhel10\\.3'  | awk '{print $2" "$1}'|head -n 1 > cicd-rhel-10.3.latest.txt || true
                         '''
 
                     }
